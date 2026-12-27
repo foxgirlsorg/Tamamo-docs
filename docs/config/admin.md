@@ -34,6 +34,26 @@ The admin API listens on `:8081` inside the backend container. Don't publish tha
 Set `admin.domains` only to the host name you use to open the web UI. If the list leaves out that name, the admin API stops answering it. The Server screen shows **This would lock you out** before you save. To recover, fix `admin.domains` in `tamamo.yaml` or set `TAMAMO_ADMIN_DOMAIN`, then restart Tamamo.
 :::
 
+### Single sign-on
+
+To sign in with an OpenID Connect provider, add `sso` under `admin`. The password login keeps working.
+
+```yaml [data/tamamo.yaml]
+admin:
+  sso:
+    issuer: https://accounts.google.com
+    client_id: your-client-id
+    client_secret: your-client-secret
+    redirect_url: https://admin.example.com/api/sso/callback
+    allowed_emails: [you@example.com]
+    allowed_domains: []
+    label: Sign in with Google
+```
+
+Register `redirect_url` with the provider exactly as written. At least one entry in `allowed_emails` or `allowed_domains` is required, and the provider must report the address as verified. The provider's profile picture and name are shown in the web UI. `TAMAMO_OIDC_CLIENT_SECRET` sets the secret outside the file. While single sign-on is set up, the web UI does not offer to create the first password login.
+
+GitHub sign-in is not OpenID Connect, so it does not work here directly.
+
 ### Sign-in lockout behind the web UI container
 
 After 5 wrong passwords from one address, sign-in from that address is refused for a while, longer each time. The web UI container connects to Tamamo for every admin, so without help Tamamo sees one address for everyone, and one person guessing passwords locks everybody out.

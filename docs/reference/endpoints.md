@@ -46,6 +46,10 @@ The admin API runs only when [`TAMAMO_ENABLE_API`](/reference/environment#tamamo
 | POST | `/api/setup` | Creates the first login. `409` if one exists. | None |
 | POST | `/api/login` | Signs in. `401` wrong login, `409` no login yet, `429` locked out. | None |
 | POST | `/api/logout` | Ends the session | None |
+| GET | `/api/sso/start`, `/api/sso/callback` | Single sign-on | None |
+| GET | `/api/me/picture` | The signed-in admin's picture | Session |
+| GET | `/api/crawlers` | The crawler address lists | Session |
+| POST | `/api/crawlers/refresh` | Downloads the lists now | Session |
 | GET, PUT | `/api/config` | Reads or saves all settings, with the `locked` map | Session |
 | GET | `/api/stats?site=` | Statistics for one site | Session |
 | POST | `/api/stats/reset` | Clears statistics | Session |

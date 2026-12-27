@@ -104,6 +104,14 @@ Sets the password for `TAMAMO_ADMIN_USERNAME`. Tamamo stores a hash, not the pas
 TAMAMO_ADMIN_PASSWORD: ${TAMAMO_ADMIN_PASSWORD}
 ```
 
+### TAMAMO_OIDC_CLIENT_SECRET
+
+Sets the client secret for [single sign-on](/config/admin#single-sign-on) and locks `admin.sso.client_secret`.
+
+```yaml
+TAMAMO_OIDC_CLIENT_SECRET: ${TAMAMO_OIDC_CLIENT_SECRET}
+```
+
 ### TAMAMO_DIFFICULTY
 
 Sets [`protection.difficulty`](/config/protection) (1 to 8). It only applies when Tamamo creates `tamamo.yaml` for the first time. Later starts ignore it.

@@ -28,6 +28,7 @@ The [checks before the rules](/config/protection#checks-before-the-rules) and th
 | `hosts` | Hosts | The host name the visitor opened, without the port. |
 | `headers` | Headers | A header name and a pattern. See [Headers](#headers). |
 | `note` | Note | For you only. It does not affect matching. |
+| `verify` | Verify crawler addresses | `true` makes a crawler on your [lists](#verified-crawlers) connect from its own addresses. Default `false`. |
 
 Tamamo also accepts the aliases `path_regex`, `user_agent_regex`, `headers_regex`, and `remote_addresses`.
 
@@ -120,7 +121,7 @@ Each name matches anywhere in the User-Agent, ignoring case.
 
 Edit a default rule on the Rules screen or in `tamamo.yaml`. Set `enabled: false` to switch one off and keep it.
 
-To restore all eight, choose **Restore default rules** in the web UI. In `tamamo.yaml`, delete the whole `rules:` key and save; the file reloads within about 2 seconds. Do not write `rules: []` instead. An empty list means **no rules**, so crawlers the defaults would let through get the check.
+To restore all eight, choose **Restore defaults** in the web UI. In `tamamo.yaml`, delete the whole `rules:` key and save; the file reloads within about 2 seconds. Do not write `rules: []` instead. An empty list means **no rules**, so crawlers the defaults would let through get the check.
 
 ## Presets
 
@@ -134,9 +135,46 @@ The **Add preset** menu adds ready-made rules. Most go to the top of the list. T
 | Check every browser | challenge | Adds at the bottom. Any user agent claiming to be Mozilla or Opera is checked. |
 | Block an IP range | block | Starts switched off. Add addresses or ranges, then turn it on. |
 
+## Verified crawlers
+
+A user agent is only a name, so any script can call itself GPTBot. An allow rule with `verify: true` also checks the address. When the user agent names a crawler that has a list, and the address is not on it, the rule does not let the visitor in.
+
+```yaml [data/tamamo.yaml]
+rules:
+  - name: Allow AI assistants
+    action: allow
+    verify: true
+    user_agents: ["*gptbot*", "*claudebot*"]
+
+crawlers:
+  action: block            # what a fake crawler gets: block or challenge
+  unlisted: allow          # a name nothing can check: allow or challenge
+  dns_off: []              # crawlers reverse DNS is not asked about, such as [Yandex]
+  lists:                   # only your changes; leave out to use the lists as published
+    - id: openai-gptbot
+      add: ["203.0.113.0/24"]
+    - name: My monitor     # a list of your own
+      agents: [mymonitor]
+      add: ["198.51.100.7"]
+```
+
+Tamamo ships lists for OpenAI, Anthropic, Perplexity, Google, Bing, and Apple. Once an enabled rule verifies, it downloads them daily and keeps the last good copy. A crawler whose list has no addresses yet is not turned away. A crawler with no list is let in on its name.
+
+| Key | What it does |
+| --- | --- |
+| `id` | Which published list to change, such as `openai-gptbot`. The Verified crawlers tab shows all of them. |
+| `name`, `agents` | For a list of your own: its name, and text the user agent contains. |
+| `url` | Where to download the ranges: an `https` address with JSON `prefixes` or one range per line. |
+| `add`, `remove` | Ranges to add, and published ranges to ignore. |
+| `disabled` | `true` switches the list off. |
+
+`unlisted: challenge` checks every visitor that a verifying rule would let in on a name nothing can confirm.
+
+In the web UI, edit the lists on **Configure > Rules > Verified crawlers**.
+
 ## The rule tester and the rules file
 
-The **Rule tester**, below the list, shows which rule would catch a sample request. It uses the saved rules, so save first if the screen warns you about unsaved changes.
+**Try a request**, beside the list, shows which rule would catch a sample request. It tests the rules as they are on the screen, saved or not.
 
 Choose **File (tamamo.yaml)** at the top of the Rules screen to edit every rule as YAML, global and per site. A line with a problem blocks the save, and the error names the line. `tamamo -check` validates the same file from the command line.
 

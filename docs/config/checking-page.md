@@ -11,13 +11,13 @@ The checking page is what visitors see while Tamamo checks their browser, when a
 
 ## The designer
 
-The tabs are Texts, Look & theme, Layout, Mascot & images, Progress & behavior, Languages and Advanced & CSS.
+The groups are Text while checking, Look, Layout, Mascot and images, Progress and timing, Languages and Custom CSS.
 
 The preview is simulated and never runs a real check. Click **Checking**, **Success**, **Denied** or **Error** to see each state. Visitors see changes after you save.
 
 **Editing** picks the global settings (used by the default site and by every site without its own page) or one site. Only the keys that differ need to be listed under a site. See [Sites](/config/sites).
 
-**Reset page to defaults** restores texts, colors, layout and custom CSS. Uploaded images stay.
+**Reset to defaults** restores texts, colors, layout and custom CSS. Uploaded images stay.
 
 ## Texts
 

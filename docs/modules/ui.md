@@ -12,7 +12,7 @@ A module shows up in the web UI in two ways:
 
 ![The statistics page of the example module, shown inside the web UI](/img/ui/module-page.webp)
 
-The picture shows the statistics page of the `hello` example module. The web UI adds everything around it: the entry under **Module pages** in the sidebar, the breadcrumb, and the **All modules** button. The module only wrote the part in the middle.
+The picture shows the statistics page of the `hello` example module. The web UI adds everything around it: the entry under **Module pages** in the sidebar, and the **All modules** button. The module only wrote the part in the middle.
 
 A module page is an HTML file you write and ship inside the binary. The web UI shows it in a frame, lists it in the sidebar under **Module pages** and on the module's card, and takes care of sign-in. The page gets its data from the module's own [admin API](/modules/hooks#adminhandler).
 
@@ -58,7 +58,7 @@ func init() {
 | `Page` field | What it is |
 | --- | --- |
 | `ID` | Part of the page's address in the web UI: `a-z`, `0-9` and dashes. |
-| `Title` | Shown in the sidebar, the breadcrumb and as the page's heading. |
+| `Title` | Shown in the sidebar and as the page's heading. |
 | `Path` | The HTML file in `Info.UI`. Defaults to `index.html`. |
 
 A module can have several pages; each gets its own sidebar entry. Pages appear while an entry of the module is switched on and saved. With [two entries](/config/modules#the-same-module-twice), each has its own set.
