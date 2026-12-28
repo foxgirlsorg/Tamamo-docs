@@ -20,6 +20,7 @@ The [checks before the rules](/config/protection#checks-before-the-rules) and th
 | `name` | Name | A label for you and the activity log. |
 | `enabled` | The switch on the rule | `false` turns the rule off without deleting it. Default `true`. |
 | `action` | Action | `allow`, `challenge` (shown as **Check**), or `block`. `deny` is accepted as `block`. Required. |
+| `challenge` | Check type | `pow`, `browser` or `pow+browser`. Used by `challenge` rules only. Left out, it uses `protection.challenge`. See [check type](/config/protection#check-type). |
 | `difficulty` | Difficulty override | `0` to 8. Used by `challenge` rules only. `0` uses `protection.difficulty`. |
 | `paths` | Paths | Request path, one pattern per line. |
 | `user_agents` | User agents | Patterns matched anywhere in the User-Agent header. |
@@ -79,6 +80,19 @@ headers:
 ```
 
 The header must be present, and any value may match. An empty pattern or a single `*` only requires the header to exist.
+
+## Per-rule check
+
+A `challenge` rule can ask for its own [check type](/config/protection#check-type):
+
+```yaml
+- name: Sign-up
+  action: challenge
+  challenge: pow+browser
+  paths: [/signup]
+```
+
+Leave `challenge` out to use the site's type. A visitor whose pass doesn't cover the page is checked again, once: the new pass keeps what the old one proved.
 
 ## Per-rule difficulty
 

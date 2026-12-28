@@ -48,6 +48,8 @@ The browser solves the puzzle in the background, usually in well under a second.
 
 ## Proof of work and difficulty
 
+The default check is a proof-of-work puzzle. A [browser check](/config/protection#check-type) can replace it or run next to it.
+
 The browser must find a number that produces a SHA-256 hash starting with a set number of zeros, which takes many attempts, while Tamamo checks the answer with one. The number of zeros is the *difficulty*, from 1 to 8; each step makes the work about 16 times harder, and the default of 4 takes a typical phone well under a second.
 
 ## The two parts

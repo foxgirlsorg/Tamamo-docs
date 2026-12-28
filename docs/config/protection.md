@@ -5,7 +5,7 @@ description: The protection section of tamamo.yaml. Set the check difficulty, pa
 
 # Protection
 
-Protection sets how hard the check is and how long a visitor's pass lasts. The *check* is the proof-of-work puzzle the visitor's browser solves. The *pass* is the signed cookie the browser gets afterward.
+Protection sets how hard the check is and how long a visitor's pass lasts. The *check* is what the visitor's browser has to pass: a proof-of-work puzzle, a [browser check](#check-type), or both. The *pass* is the signed cookie the browser gets afterward.
 
 In the web UI, find it under **Configure > Protection**.
 
@@ -16,6 +16,7 @@ These settings live under `protection:` in `tamamo.yaml`. A [site](/config/sites
 | Key | Web UI | Default | What it does |
 | --- | --- | --- | --- |
 | `enabled` | Protect my site | `true` | `false` makes Tamamo a plain reverse proxy. Nothing is checked at all: no bypass header, rate limit, webhook, module or rule runs. |
+| `challenge` | Check type | `pow` | What a visitor has to pass: `pow`, `browser` or `pow+browser`. See [check type](#check-type). |
 | `difficulty` | Difficulty level | `4` | Work per check, from 1 to 8. The environment variable `TAMAMO_DIFFICULTY` sets it only when Tamamo creates the file. See [difficulty](#difficulty). |
 | `default_action` | Default action | `challenge` | What happens when no check, module or rule decides: `allow`, `challenge`, or `block`. Any other value becomes `challenge`. |
 | `pass_hours` | Visitors stay verified for | `168` | How long a pass lasts, from 1 to 8760 hours. |
@@ -32,7 +33,46 @@ These settings live under `protection:` in `tamamo.yaml`. A [site](/config/sites
 | `rate_limit` | Rate limit | off | Requests one address may make in a time window. See [rate limit](#rate-limit). |
 | `webhooks` | Webhooks | empty | Your own HTTP services that decide about requests. See [Webhooks](/config/webhooks). |
 
+## Check type
+
+| Value | Web UI | What the visitor's browser does |
+| --- | --- | --- |
+| `pow` | Puzzle | Solves a hash puzzle. Every pass costs CPU time, which adds up for a scraper. |
+| `browser` | Browser check | Shows that it is a real browser. Most visitors notice nothing. |
+| `pow+browser` | Both | Both at the same time. `both` means the same. |
+
+```yaml [data/tamamo.yaml]
+protection:
+  challenge: pow+browser
+```
+
+A [rule](/config/rules#per-rule-check) can ask for something else on its own pages. A pass records what was proven: a pass from the puzzle alone doesn't open a page that asks for the browser check, and the other way round. A pass for both opens either.
+
+### How the browser check decides
+
+The page lays out a small invisible box whose sizes differ every time, and reports what it measured. It also reports the browser's name and language as seen by the page and by a background worker, and whether automation tools control the browser. Tamamo compares that with the request itself.
+
+| Result | When | What happens |
+| --- | --- | --- |
+| Passed | Nothing stands out. | The visitor gets a pass. |
+| Suspicious | The details don't match, an extension replaced some of them, or the visitor's network failed 3 checks or opened more than 30 checking pages in the last minute. | The visitor ticks a box and solves a puzzle one level above `difficulty` (it adds a level only up to 5). |
+| Refused | The layout is wrong or missing, or the browser says it is headless or automated. | The visitor sees an error. Activity shows it as `browser check:` with the reason. |
+
+Everything runs on your server and no other company is involved. The report is judged and thrown away. It contains no canvas, font or plugin fingerprint.
+
+::: warning What it doesn't stop
+The visitor's side of any check can be faked. The browser check stops simple scripts and automation tools with their default settings. Someone who adapts a bot to Tamamo, or hides that a real browser is automated, can pass it. Use `pow+browser` so that every pass still costs CPU time, and add a [rate limit](#rate-limit).
+:::
+
+::: warning Tamamo must see real visitor IPs
+Failed checks and checking pages are counted per address. If Tamamo sees your reverse proxy's address instead of each visitor's, a busy minute gives everyone the checkbox. Set the client IP source first, as in [Behind a reverse proxy](/guides/reverse-proxy#_3-tell-tamamo-to-trust-the-proxy). Addresses in [`server.trusted_proxies`](/config/server) are left out of this count.
+:::
+
+Automated tests of your own site are refused too. Let them in with a [bypass header](#bypass-headers).
+
 ## Difficulty
+
+The difficulty is the work in the puzzle. With `browser` alone, only suspicious visitors get one.
 
 Each level asks for about 16 times the work of the level below. Keep level 4 unless bots keep getting through. Then raise it one level at a time and watch the Activity screen.
 

@@ -62,12 +62,13 @@ Tamamo sends this body, with `Content-Type: application/json` and the user agent
 Reply with a 2xx status code and a JSON object:
 
 ```json
-{"action": "block", "difficulty": 0, "reason": "known scraper"}
+{"action": "block", "challenge": "", "difficulty": 0, "reason": "known scraper"}
 ```
 
 | Field | Values |
 | --- | --- |
 | `action` | `allow`, `challenge` or `block`. `continue`, `none` or an empty string means no opinion. Any other value is an error. |
+| `challenge` | `pow`, `browser` or `pow+browser`, used for the `challenge` action only. Empty or anything else uses the site's [check type](/config/protection#check-type). |
 | `difficulty` | `1` to `8`, used for `challenge` only. `0` or any other number uses the site's default. |
 | `reason` | A short note for the logs. Longer reasons are cut to 200 bytes. |
 

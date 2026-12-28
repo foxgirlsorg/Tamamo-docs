@@ -19,9 +19,9 @@ Everything under `/.tamamo/` belongs to Tamamo. Your site never receives these r
 | GET, HEAD | `/.tamamo/auth` | nginx `auth_request` check. Returns `204` to allow, `401` for a check, `403` to block. | None |
 | GET, HEAD | `/.tamamo/forward-auth` | Caddy `forward_auth` and Traefik ForwardAuth check. Returns `204` to allow, `401` with the checking page, `403` with the denied page. Reads the page asked for from `X-Forwarded-Uri` and `X-Forwarded-Method`. | None |
 | GET, HEAD | `/.tamamo/api/pass` | A 15-minute copy of the visitor's pass, as JSON, for the page's script to send to a site on another domain. Answers `404` unless another site lists this one in `accept_passes_from`, and `401` without a valid pass. | The pass cookie |
-| POST | `/.tamamo/api/verify` | The checking page posts the solved puzzle here. Success sets the pass cookie and returns `{"ok": true, "redirect": "/page"}`. Failure returns `403`, or `429` with `Retry-After: 60` after too many failures. | The signed challenge |
+| POST | `/.tamamo/api/verify` | The checking page posts the solved puzzle, the browser report or both here. Success sets the pass cookie and returns `{"ok": true, "redirect": "/page"}`. A suspicious browser gets `{"ok": false, "confirm": {…}}` with the data for the checkbox step. Failure returns `403`, or `429` with `Retry-After: 60` after too many failures. | The signed challenge |
 | GET, HEAD | `/.tamamo/static/img/{slot}` | Checking page images: `checking`, `success`, `denied`, `background` or `favicon`. | None |
-| GET, HEAD | `/.tamamo/static/{file}` | Checking page scripts: `solver.js` and `worker.js`. | None |
+| GET, HEAD | `/.tamamo/static/{file}` | Checking page scripts: `solver.js`, `worker.js` and `browser.js`. | None |
 | GET, HEAD | `/.tamamo/modules/{id}/{file}` | Static files of a [module](/modules/hooks#pageextender) that is on for the site. `{id}` is the module's ID. | Enabled module |
 | Any | `/.tamamo/x/{name}/…` | A module's [own URLs](/modules/hooks#handler). `{name}` is the entry's name. The module answers. | Enabled module |
 

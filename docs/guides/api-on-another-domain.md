@@ -155,6 +155,7 @@ Replace the domains with yours.
 - **`/.tamamo/api/pass` answers `401`.** The visitor has no pass on the website. That happens when the website lets everyone in without a check. The website must use `challenge`.
 - **The API call fails with a CORS error in the browser console.** Your API doesn't answer the browser's `OPTIONS` question for your website's domain. That is the API's own CORS setting, not Tamamo's.
 - **The API still answers `403` with the header set.** The copy is tied to the visitor's network and browser. Check that Tamamo sees the same visitor IP address for both domains: both must come through the same kind of proxy, with [`ip_source` and `trusted_proxies`](/config/server#visitor-ip-addresses) set.
+- **The API site asks for another check type than the website.** The website's pass must cover it: a pass from the puzzle alone doesn't count for `browser` or `pow+browser`. Use the same [check type](/config/protection#check-type) on both.
 - **A rule for the API site asks for a higher difficulty than the website's.** A pass only counts for checks up to the difficulty it was earned at.
 
 ## Related

@@ -69,6 +69,7 @@ type Checker interface {
 | Field | Notes |
 | --- | --- |
 | `Action` | `module.NoOpinion` (`""`), `module.Allow`, `module.Challenge` or `module.Block`. Anything else is ignored with a warning. |
+| `Challenge` | For the `Challenge` action: `pow`, `browser` or `pow+browser`. `""` uses the site's [check type](/config/protection#check-type). |
 | `Difficulty` | For `Challenge`: 1 to 8. `0` uses the site's level. |
 | `Reason` | A short note. Not shown to visitors. |
 
@@ -110,7 +111,7 @@ type Observer interface {
 | `Kind` | One of the constants below. |
 | `Site`, `Host`, `Path`, `UserAgent` | As in `Request`. |
 | `IP` | Text form, or `""` when unknown. |
-| `Rule` | What decided: a rule's name, `module:<name>`, `webhook:<name>`, `ratelimit`, `bypass:<name>`, or `""` for the default action. |
+| `Rule` | What decided: a rule's name, `module:<name>`, `webhook:<name>`, `ratelimit`, `bypass:<name>`, `browser check: <reason>` for a refused browser, or `""` for the default action. |
 
 | `Kind` | Meaning |
 | --- | --- |
@@ -118,8 +119,8 @@ type Observer interface {
 | `module.EventPass` | Let through because of a valid pass. |
 | `module.EventChallenge` | The checking page was served. |
 | `module.EventBlock` | Refused. |
-| `module.EventSolve` | A proof of work was accepted and a pass issued. |
-| `module.EventFail` | A proof of work was rejected. |
+| `module.EventSolve` | A check was passed and a pass issued. |
+| `module.EventFail` | A check was failed. |
 
 `Observe` runs before the request continues, so return at once. For slow work, such as writing to a database or calling an API, push the event to a buffered channel and handle it in a goroutine started by `Start`:
 
