@@ -40,7 +40,7 @@ docker compose start tamamo
 The compose files use `:latest`, so `docker compose pull` can jump to a new major version. To choose when you upgrade, pin a version in `.env`:
 
 ```text [.env]
-TAMAMO_VERSION=1.0.0
+TAMAMO_VERSION=1.1.0
 ```
 
 Then point the image at it:
