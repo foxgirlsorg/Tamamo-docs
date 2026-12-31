@@ -30,6 +30,7 @@ The [checks before the rules](/config/protection#checks-before-the-rules) and th
 | `headers` | Headers | A header name and a pattern. See [Headers](#headers). |
 | `note` | Note | For you only. It does not affect matching. |
 | `verify` | Verify crawler addresses | `true` makes a crawler on your [lists](#verified-crawlers) connect from its own addresses. Default `false`. |
+| `limit` | Requests allowed per address | Requests one address may make through this rule. See [limit per rule](#limit-per-rule). |
 
 Tamamo also accepts the aliases `path_regex`, `user_agent_regex`, `headers_regex`, and `remote_addresses`.
 
@@ -93,6 +94,20 @@ A `challenge` rule can ask for its own [check type](/config/protection#check-typ
 ```
 
 Leave `challenge` out to use the site's type. A visitor whose pass doesn't cover the page is checked again, once: the new pass keeps what the old one proved.
+
+## Limit per rule
+
+`limit` caps how many requests one address can make through a rule, for example to let a crawler in slowly.
+
+```yaml [data/tamamo.yaml]
+rules:
+  - name: Slow GPTBot
+    action: allow
+    user_agents: ["*GPTBot*"]
+    limit: { requests: 10, window_seconds: 60 }
+```
+
+`window_seconds` is 60 when left out. Past the limit, `protection.rate_limit.action` applies (`block` unless you change it), even if the rate limit itself is off. Each address is counted on its own, so a crawler using several addresses gets the limit on each. Each site counts separately. Rules that block ignore `limit`. A request decided by a check that runs before the rules never reaches the rule.
 
 ## Per-rule difficulty
 

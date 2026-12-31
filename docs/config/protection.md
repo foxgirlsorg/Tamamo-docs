@@ -242,6 +242,9 @@ Limits how many requests one address can make in a time window. Past the limit, 
 | `action` | Past the limit | `block` | `block` refuses the request. `challenge` shows the checking page; a visitor who already has a pass is let through. |
 | `ipv6_prefix` | IPv6 network size | `64` | IPv6 visitors are counted per network of this size, 48 to 128. IPv4 addresses are counted one by one. |
 | `max_ips` | Addresses tracked | `100000` | Addresses counted at once, 100 to 10000000. When the table is full, Tamamo forgets some counts. |
+| `paths` | Stricter limits for some paths | `[]` | Further limits, each with `path`, `requests` and `window_seconds`. See [limits for some paths](#limits-for-some-paths). |
+| `ban_minutes` | Ban repeat offenders for | `0` | How long an address that keeps going past a limit is blocked, up to 525600. `0` never bans. |
+| `ban_after` | Ban after refused requests | `10` | Refused requests within one window that start the ban, 1 to 10000. |
 
 Put `rate_limit:` under the `protection:` key you already have in `data/tamamo.yaml`. Do not add a second `protection:` block.
 
@@ -257,6 +260,27 @@ protection:
 Start high, for example 300 requests per 60 seconds, and lower the limit after watching Activity.
 
 Every request counts, including images and scripts, so a page with many files uses up the limit quickly. Requests with a bypass header are not counted. The window slides: it is not reset on the minute. Counts are kept in memory and start from zero after a restart.
+
+#### Limits for some paths
+
+```yaml [data/tamamo.yaml]
+protection:
+  rate_limit:
+    enabled: true
+    requests: 300
+    window_seconds: 60
+    paths:
+      - { path: /login, requests: 10, window_seconds: 60 }
+      - { path: /api/*, requests: 60, window_seconds: 60 }
+    ban_minutes: 30
+    ban_after: 10
+```
+
+`path` is a pattern as in [rules](/config/rules#patterns). A request to one of these paths counts against that limit and against the general one, so a path limit can only make things stricter. Path limits work only while the rate limit is on.
+
+A banned address is blocked whatever `action` says, except on unprotected pages and with a bypass header. IPv6 visitors are banned per /64 network. Bans are kept in memory and end early when you restart Tamamo or change the rate limit settings. Addresses in `trusted_proxies` are never banned.
+
+A single rule can have its own limit too. See [limit per rule](/config/rules#limit-per-rule).
 
 This is separate from `max_failures_per_minute`, which only counts failed checks.
 
